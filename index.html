@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05070f">
+<title>PS5 Payload Hub by Shadow (DukV)</title>
+<style>
+:root{
+  --bg:#05070f; --card:rgba(22,30,54,.55); --line:rgba(120,160,255,.16);
+  --text:#eaf0ff; --muted:#8d9abc; --neon:#2f8bff; --neon2:#00d4ff;
+  --ok:#2ee59d; --warn:#ffc14d; --bad:#ff5d73; --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none !important}
+body{
+  min-height:100vh;color:var(--text);
+  font:15px/1.6 "Segoe UI",system-ui,-apple-system,"Noto Sans Arabic",Tahoma,sans-serif;
+  background:
+    radial-gradient(900px 500px at 85% -10%,rgba(47,139,255,.25),transparent 60%),
+    radial-gradient(700px 500px at -10% 40%,rgba(0,212,255,.10),transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+}
+.wrap{width:min(1100px,100% - 28px);margin-inline:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{
+  flex:0 0 46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:800;
+  background:linear-gradient(135deg,var(--neon),var(--neon2));box-shadow:0 0 26px rgba(47,139,255,.6);color:#fff
+}
+h1{font-size:clamp(1rem,3.6vw,1.45rem);line-height:1.3;letter-spacing:.2px}
+.sub{color:var(--muted);font-size:.83rem}
+h2{font-size:1.05rem;margin-bottom:14px;display:flex;align-items:center;gap:9px}
+h2::before{content:"";width:4px;height:17px;border-radius:4px;background:var(--neon);box-shadow:0 0 12px var(--neon)}
+main{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 40px rgba(0,0,0,.35);min-width:0
+}
+.full{grid-column:1/-1}
+label{display:block;color:var(--muted);font-size:.83rem;margin-bottom:5px}
+input[type=text],input[type=number]{
+  width:100%;background:rgba(3,6,16,.75);color:var(--text);border:1px solid var(--line);border-radius:12px;
+  padding:11px 13px;font:inherit;outline:none;direction:ltr;transition:.2s
+}
+input:focus{border-color:var(--neon);box-shadow:0 0 0 3px rgba(47,139,255,.22)}
+input.invalid{border-color:var(--bad)}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button,.btn{
+  font:inherit;font-weight:600;color:var(--text);cursor:pointer;border-radius:12px;padding:9px 16px;
+  border:1px solid var(--line);background:rgba(255,255,255,.05);transition:.18s;text-decoration:none;display:inline-block
+}
+button:hover:not(:disabled),.btn:hover{border-color:var(--neon);box-shadow:0 0 16px rgba(47,139,255,.35)}
+button:focus-visible,.btn:focus-visible,.drop:focus-within{outline:2px solid var(--neon2);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:linear-gradient(135deg,#1769e0,var(--neon));border-color:transparent}
+.danger{color:var(--bad)}
+.chip{padding:5px 13px;font-size:.85rem}
+.chip.active,.seg button.active{background:rgba(47,139,255,.25);border-color:var(--neon)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.note{font-size:.82rem;color:var(--muted);margin-top:10px}
+.note.warn{color:var(--warn)}
+.drop{
+  display:block;text-align:center;border:1.5px dashed rgba(120,160,255,.35);border-radius:14px;
+  padding:22px 14px;cursor:pointer;color:var(--muted);transition:.2s;margin:0;font-size:.92rem
+}
+.drop:hover,.drop.over{border-color:var(--neon2);background:rgba(0,212,255,.07);color:var(--text)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop strong{display:block;color:var(--text);margin-bottom:3px}
+.picked{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+.name{font-weight:600;overflow-wrap:anywhere;direction:ltr;unicode-bidi:isolate}
+.meta{color:var(--muted);font-size:.8rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}
+.tile{
+  border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;
+  background:linear-gradient(160deg,rgba(47,139,255,.12),rgba(255,255,255,.02));transition:.2s
+}
+.tile:hover{transform:translateY(-2px);border-color:var(--neon)}
+.badge{display:inline-block;font-size:.7rem;font-weight:700;padding:1px 8px;border-radius:6px;background:rgba(0,212,255,.16);color:var(--neon2)}
+.actions{display:flex;gap:8px;margin-top:auto}
+.actions .primary{flex:1}
+.empty{color:var(--muted);text-align:center;padding:18px;grid-column:1/-1}
+#statusCard{background:rgba(11,17,34,.95)}
+#statusCard.live{position:sticky;bottom:10px;z-index:5}
+.bar{height:9px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--neon),var(--neon2));box-shadow:0 0 12px var(--neon);transition:width .2s}
+.bar.busy i{width:35% !important;animation:slide 1.1s linear infinite alternate}
+@keyframes slide{from{margin-inline-start:0}to{margin-inline-start:65%}}
+.alert{font-weight:600}
+.alert.ok{color:var(--ok)} .alert.bad{color:var(--bad)} .alert.warn{color:var(--warn)}
+ol{list-style:none;display:grid;gap:12px;counter-reset:s}
+ol li{counter-increment:s;display:flex;gap:12px;align-items:flex-start}
+ol li::before{content:counter(s);flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--neon);box-shadow:0 0 12px rgba(47,139,255,.45);font-weight:700}
+.tip{border-inline-start:3px solid var(--warn);padding-inline-start:12px;margin-top:16px;color:var(--muted);font-size:.9rem}
+.tip b{color:var(--text)}
+code{direction:ltr;unicode-bidi:isolate;background:rgba(0,0,0,.4);padding:1px 7px;border-radius:6px;font-size:.88em}
+footer{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;padding:28px 0;color:var(--muted);font-size:.9rem}
+footer a{display:inline-flex;align-items:center;gap:7px}
+footer svg{width:18px;height:18px;fill:currentColor}
+@media (max-width:760px){
+  main{grid-template-columns:1fr}
+  .card{padding:16px}
+}
+@media (max-width:430px){.row,.seg{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation-duration:3s !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">S</div>
+      <div>
+        <h1>PS5 Payload Hub by Shadow (DukV)</h1>
+        <div class="sub" data-i18n="tagline"></div>
+      </div>
+    </div>
+    <button id="langBtn" type="button"></button>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2 data-i18n="connTitle"></h2>
+      <div class="row">
+        <div>
+          <label for="ip" data-i18n="ipLabel"></label>
+          <input id="ip" type="text" inputmode="decimal" placeholder="192.168.1.50" autocomplete="off" spellcheck="false">
+        </div>
+        <div>
+          <label for="port" data-i18n="portLabel"></label>
+          <input id="port" type="number" min="1" max="65535" value="9021">
+        </div>
+      </div>
+      <div class="chips">
+        <button type="button" class="chip" data-port="9020">9020 · BinLoader</button>
+        <button type="button" class="chip" data-port="9021">9021 · ELF Loader</button>
+      </div>
+      <p class="note" data-i18n="autosave"></p>
+
+      <div class="seg" role="group">
+        <button type="button" data-mode="direct" data-i18n="modeDirect"></button>
+        <button type="button" data-mode="bridge" data-i18n="modeBridge"></button>
+      </div>
+      <p class="note" id="modeNote"></p>
+      <div class="chips">
+        <button type="button" class="chip" id="bridgeDl" data-i18n="bridgeDl"></button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="quickTitle"></h2>
+      <label class="drop" id="quickDrop">
+        <input type="file" id="quickFile" accept=".bin,.elf">
+        <strong data-i18n="quickPick"></strong>
+        <span data-i18n="quickHint"></span>
+      </label>
+      <div class="picked" id="picked" hidden>
+        <div>
+          <div class="name" id="pickedName"></div>
+          <div class="meta" id="pickedSize"></div>
+        </div>
+        <button type="button" class="primary send" id="quickSend" data-i18n="send"></button>
+      </div>
+    </section>
+
+    <section class="card full">
+      <h2 data-i18n="vaultTitle"></h2>
+      <label class="drop" id="vaultDrop">
+        <input type="file" id="vaultFile" accept=".bin,.elf" multiple>
+        <strong data-i18n="vaultPick"></strong>
+        <span data-i18n="vaultHint"></span>
+      </label>
+      <div class="grid" id="vault"></div>
+    </section>
+
+    <section class="card full" id="statusCard">
+      <div class="alert" id="status" role="status" aria-live="polite"></div>
+      <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      <div class="picked" style="margin-top:2px">
+        <span class="meta" id="progressText"></span>
+        <button type="button" class="chip danger" id="cancelBtn" data-i18n="cancel" hidden></button>
+      </div>
+    </section>
+
+    <section class="card full">
+      <h2 data-i18n="guideTitle"></h2>
+      <ol>
+        <li data-i18n="step1"></li>
+        <li data-i18n="step2"></li>
+        <li data-i18n="step3"></li>
+      </ol>
+      <div class="tip"><b data-i18n="tipTitle"></b> <span data-i18n="tipNet"></span></div>
+      <div class="tip"><b data-i18n="bridgeTitle"></b> <span data-i18n="bridgeHow"></span><div dir="ltr"><code>python ps5_bridge.py</code> → <code>http://localhost:8787</code></div></div>
+    </section>
+  </main>
+
+  <footer>
+    <span data-i18n="footer"></span>
+    <a class="btn chip" id="ghLink" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.49c-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+    <button type="button" class="chip" id="ghEdit" data-i18n="ghEdit"></button>
+  </footer>
+</div>
+
+<!-- Optional local bridge (Python 3, standard library only). Downloaded from the UI. -->
+<script type="text/plain" id="bridgeSource">#!/usr/bin/env python3
+"""PS5 Payload Hub bridge by Shadow (DukV).
+
+Put this file in the same folder as index.html, then run:
+    python ps5_bridge.py          (this computer only: http://localhost:8787)
+    python ps5_bridge.py --lan    (also phones on your Wi-Fi: http://<PC-IP>:8787)
+"""
+import ipaddress
+import json
+import os
+import socket
+import sys
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlsplit
+
+PORT = 8787
+MAX_BYTES = 256 * 1024 * 1024
+PAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html")
+
+
+def is_local_ip(text):
+    try:
+        ip = ipaddress.ip_address(text)
+    except ValueError:
+        return False
+    return ip.version == 4 and (ip.is_private or ip.is_loopback)
+
+
+def drain(sock):
+    """Keep reading payload output so the console is not cut off early."""
+    try:
+        sock.settimeout(600)
+        while sock.recv(4096):
+            pass
+    except OSError:
+        pass
+    finally:
+        sock.close()
+
+
+class Handler(BaseHTTPRequestHandler):
+    def host_ok(self):
+        # Only accept requests addressed to localhost or a local IP.
+        name = urlsplit("//" + self.headers.get("Host", "")).hostname or ""
+        return name == "localhost" or is_local_ip(name)
+
+    def reply(self, code, ctype, body=b""):
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def line(self, data):
+        self.wfile.write((json.dumps(data) + "\n").encode())
+        self.wfile.flush()
+
+    def do_GET(self):
+        path = urlsplit(self.path).path
+        if not self.host_ok():
+            return self.reply(403, "text/plain")
+        if path == "/ping":
+            return self.reply(200, "application/json", b'{"bridge":"shadow"}')
+        if path in ("/", "/index.html") and os.path.isfile(PAGE):
+            with open(PAGE, "rb") as f:
+                return self.reply(200, "text/html; charset=utf-8", f.read())
+        self.reply(404, "text/plain", b"Put index.html next to ps5_bridge.py")
+
+    def do_POST(self):
+        url = urlsplit(self.path)
+        origin = self.headers.get("Origin")
+        # Block other websites from using the bridge.
+        if (url.path != "/send" or not self.host_ok()
+                or self.headers.get("X-Shadow-Bridge") != "1"
+                or (origin and origin != "http://" + self.headers.get("Host", ""))):
+            return self.reply(403, "text/plain")
+        try:
+            query = parse_qs(url.query)
+            ip = query["ip"][0]
+            port = int(query["port"][0])
+            size = int(self.headers["Content-Length"])
+            if not (is_local_ip(ip) and 0 < port < 65536 and 0 < size <= MAX_BYTES):
+                raise ValueError
+        except (KeyError, ValueError, TypeError):
+            return self.reply(400, "text/plain")
+
+        data = self.rfile.read(size)
+        if len(data) != size:
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+
+        sock = None
+        stage = "connect"
+        try:
+            sock = socket.create_connection((ip, port), timeout=8)
+            stage = "send"
+            sock.settimeout(30)
+            for start in range(0, size, 65536):
+                chunk = data[start:start + 65536]
+                sock.sendall(chunk)
+                self.line({"sent": start + len(chunk), "total": size})
+            sock.shutdown(socket.SHUT_WR)
+            # elfldr reports a rejected payload on the same socket.
+            sock.settimeout(1.5)
+            try:
+                answer = sock.recv(512).decode("utf-8", "replace")
+            except socket.timeout:
+                answer = ""
+            if answer.startswith("[elfldr.elf] "):
+                self.line({"error": "rejected", "detail": answer.strip("\r\n\0")})
+            else:
+                self.line({"done": True})
+                threading.Thread(target=drain, args=(sock,), daemon=True).start()
+                sock = None
+        except socket.timeout:
+            self.line({"error": "timeout"})
+        except OSError as exc:
+            self.line({"error": stage, "detail": str(exc)})
+        finally:
+            if sock:
+                sock.close()
+
+
+if __name__ == "__main__":
+    host = "0.0.0.0" if "--lan" in sys.argv else "127.0.0.1"
+    print("PS5 Payload Hub bridge running: http://localhost:%d  (Ctrl+C to stop)" % PORT)
+    try:
+        ThreadingHTTPServer((host, PORT), Handler).serve_forever()
+    except KeyboardInterrupt:
+        pass
+</script>
+
+<script>
+"use strict";
+/* ===== Customize your repository link here ===== */
+const GITHUB_URL = "https://github.com/";
+
+const I18N = {
+  en: {
+    switchTo:"العربية", tagline:"Payload Sender & Manager", connTitle:"Connection Settings",
+    ipLabel:"PS5 IP Address", portLabel:"Port", autosave:"IP and port are saved automatically in this browser.",
+    modeDirect:"Direct HTTP POST", modeBridge:"Local Bridge (raw TCP)",
+    noteDirect:"Only for loaders that accept HTTP POST. Standard BinLoader / ELF Loader expect raw TCP, so use the Local Bridge with them.",
+    noteBridge:"Sends the exact file bytes over TCP through ps5_bridge.py. Open this page from the bridge address.",
+    noteBridgeOff:"Bridge not detected. Download it, place it next to index.html, run it, then open http://localhost:8787",
+    bridgeDl:"⬇ Download ps5_bridge.py",
+    quickTitle:"Quick Send", quickPick:"Choose a payload", quickHint:".bin or .elf · drag and drop or tap · not saved",
+    vaultTitle:"Saved Payloads", vaultPick:"Add payloads to your vault", vaultHint:"Stored in this browser only (IndexedDB)",
+    empty:"Your vault is empty. Add kstuff.elf, ShadowMount.bin or any other payload above.",
+    send:"Send", del:"Delete", cancel:"Cancel",
+    ready:"Ready to send.", sending:"Sending {name} to {target}…",
+    success:"Success! {name} was delivered. Check your TV for the notification.",
+    timeout:"Timeout: no answer in time. Check the IP, the port and that the loader is running.",
+    connErr:"Connection error: could not reach {target}.",
+    directErr:"Connection error: no readable reply from {target}. The loader may be off, or it does not speak HTTP. Check the TV, or use the Local Bridge.",
+    httpErr:"Connection error: the console answered with HTTP {code}.",
+    sendErr:"Connection error: the transfer was interrupted.",
+    rejected:"The loader rejected the file: {detail}",
+    noBridge:"Connection error: the bridge is not running or this page was not opened from it.",
+    refused:"The bridge refused the request. Use a local (private network) IP address.",
+    cancelled:"Cancelled. Part of the file may already have been sent.",
+    badIp:"Enter a valid IP address, for example 192.168.1.50",
+    badPort:"Enter a port between 1 and 65535.",
+    badType:"Only .bin and .elf files are supported.",
+    emptyFile:"That file is empty.",
+    saved:"Saved {name} to your vault.", deleted:"Deleted {name}.",
+    dbErr:"Browser storage is unavailable or full. Quick Send still works.",
+    confirmDel:"Delete {name} from your vault?",
+    confirmReplace:"{name} is already saved. Replace it?",
+    confirmDirect:"Direct mode adds HTTP headers before your file. A raw loader will reject it, and a raw BinLoader may crash the console. Continue only if your loader supports HTTP POST.",
+    guideTitle:"Quick How-To Guide",
+    step1:"Enable the jailbreak and launch ELF Loader / BinLoader on your PS5.",
+    step2:"Enter your PS5 IP Address and select or upload your payload file.",
+    step3:"Click Send and wait for the activation notification on your TV screen.",
+    tipTitle:"Troubleshooting:",
+    tipNet:"Both devices must be on the same local Wi-Fi network. Running index.html locally (not from an HTTPS website) avoids browser HTTPS / Mixed-Content restrictions when connecting to a local HTTP IP. Allow local network access if your browser asks.",
+    bridgeTitle:"Using the Local Bridge:",
+    bridgeHow:"Install Python 3, download the bridge into the same folder as index.html, then run it. Add --lan to use it from your phone. The vault is separate for each address, so add your payloads again there.",
+    footer:"Developed & Designed by Shadow (DukV)", ghEdit:"Edit link",
+    ghPrompt:"Enter your GitHub repository link:", ghBad:"The link must start with https://github.com/"
+  },
+  ar: {
+    switchTo:"English", tagline:"مُرسِل ومدير البيلودات", connTitle:"إعدادات الاتصال",
+    ipLabel:"عنوان IP لجهاز PS5", portLabel:"المنفذ", autosave:"يُحفظ عنوان IP والمنفذ تلقائياً في هذا المتصفح.",
+    modeDirect:"إرسال HTTP POST مباشر", modeBridge:"الجسر المحلي (TCP خام)",
+    noteDirect:"للمحمّلات التي تقبل HTTP POST فقط. أما BinLoader و ELF Loader المعتادان فينتظران بيانات TCP خام، فاستخدم معهما الجسر المحلي.",
+    noteBridge:"يرسل بايتات الملف كما هي عبر TCP بواسطة ps5_bridge.py. افتح هذه الصفحة من عنوان الجسر.",
+    noteBridgeOff:"لم يُكتشف الجسر. نزّله وضعه بجانب index.html ثم شغّله وافتح http://localhost:8787",
+    bridgeDl:"⬇ تنزيل ps5_bridge.py",
+    quickTitle:"إرسال سريع", quickPick:"اختر ملف بيلود", quickHint:".bin أو .elf · اسحب وأفلت أو اضغط · لا يتم حفظه",
+    vaultTitle:"البيلودات المحفوظة", vaultPick:"أضف بيلودات إلى الخزنة", vaultHint:"تُحفظ في هذا المتصفح فقط (IndexedDB)",
+    empty:"الخزنة فارغة. أضف kstuff.elf أو ShadowMount.bin أو أي بيلود آخر من الأعلى.",
+    send:"إرسال", del:"حذف", cancel:"إلغاء",
+    ready:"جاهز للإرسال.", sending:"جارٍ إرسال {name} إلى {target}…",
+    success:"تم بنجاح! وصل الملف {name}. تابع شاشة التلفاز لظهور الإشعار.",
+    timeout:"انتهت المهلة: لا يوجد رد. تأكد من العنوان والمنفذ وأن المحمّل يعمل.",
+    connErr:"خطأ في الاتصال: تعذر الوصول إلى {target}.",
+    directErr:"خطأ في الاتصال: لا يوجد رد مقروء من {target}. قد يكون المحمّل متوقفاً أو لا يدعم HTTP. تابع التلفاز أو استخدم الجسر المحلي.",
+    httpErr:"خطأ في الاتصال: رد الجهاز برمز HTTP {code}.",
+    sendErr:"خطأ في الاتصال: انقطع الإرسال.",
+    rejected:"رفض المحمّل الملف: {detail}",
+    noBridge:"خطأ في الاتصال: الجسر لا يعمل أو لم تُفتح الصفحة من خلاله.",
+    refused:"رفض الجسر الطلب. استخدم عنوان IP محلياً (ضمن شبكتك الخاصة).",
+    cancelled:"تم الإلغاء. ربما أُرسل جزء من الملف بالفعل.",
+    badIp:"أدخل عنوان IP صحيحاً، مثل 192.168.1.50",
+    badPort:"أدخل منفذاً بين 1 و 65535.",
+    badType:"الملفات المدعومة هي .bin و .elf فقط.",
+    emptyFile:"هذا الملف فارغ.",
+    saved:"تم حفظ {name} في الخزنة.", deleted:"تم حذف {name}.",
+    dbErr:"تخزين المتصفح غير متاح أو ممتلئ. الإرسال السريع ما زال يعمل.",
+    confirmDel:"هل تريد حذف {name} من الخزنة؟",
+    confirmReplace:"الملف {name} محفوظ مسبقاً. هل تريد استبداله؟",
+    confirmDirect:"الوضع المباشر يضيف ترويسات HTTP قبل ملفك. المحمّل الخام سيرفضه، وقد يتسبب BinLoader الخام في تعطل الجهاز. تابع فقط إذا كان المحمّل يدعم HTTP POST.",
+    guideTitle:"دليل الاستخدام السريع",
+    step1:"فعّل الجيلبريك وشغّل ELF Loader أو BinLoader على جهاز PS5.",
+    step2:"أدخل عنوان IP لجهاز PS5 ثم اختر ملف البيلود أو ارفعه.",
+    step3:"اضغط إرسال وانتظر إشعار التفعيل على شاشة التلفاز.",
+    tipTitle:"حل المشاكل:",
+    tipNet:"يجب أن يكون الجهازان على شبكة Wi-Fi المحلية نفسها. تشغيل index.html محلياً (وليس من موقع HTTPS) يتجنب قيود HTTPS والمحتوى المختلط في المتصفح عند الاتصال بعنوان HTTP محلي. اسمح بالوصول إلى الشبكة المحلية إذا طلب المتصفح ذلك.",
+    bridgeTitle:"استخدام الجسر المحلي:",
+    bridgeHow:"ثبّت Python 3، ونزّل الجسر في مجلد index.html نفسه ثم شغّله. أضف \u2066--lan\u2069 لاستخدامه من الهاتف. لكل عنوان خزنة مستقلة، لذا أضف البيلودات هناك من جديد.",
+    footer:"تطوير وتصميم Shadow (DukV)", ghEdit:"تعديل الرابط",
+    ghPrompt:"أدخل رابط مستودعك على GitHub:", ghBad:"يجب أن يبدأ الرابط بـ https://github.com/"
+  }
+};
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+};
+
+let lang = store.get("sh_lang") || ((navigator.language || "").startsWith("ar") ? "ar" : "en");
+let mode = store.get("sh_mode") === "bridge" ? "bridge" : "direct";
+let bridgeFound = false, quick = null, vaultItems = [], activeXhr = null, busy = false, directOk = false;
+let lastStatus = { key:"ready", params:{}, type:"" };
+
+const t = (key, p={}) => (I18N[lang][key] || key).replace(/\{(\w+)\}/g, (m,n) => n in p ? p[n] : m);
+const fmtSize = n => n < 1024 ? n + " B" : n < 1048576 ? (n/1024).toFixed(1) + " KB" : (n/1048576).toFixed(2) + " MB";
+
+function setStatus(key, params={}, type=""){
+  lastStatus = { key, params, type };
+  const el = $("status");
+  el.textContent = t(key, params);
+  el.className = "alert " + type;
+}
+
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+  $("langBtn").textContent = "🌐 " + t("switchTo");
+  setStatus(lastStatus.key, lastStatus.params, lastStatus.type);
+  renderMode();
+  renderVault();
+}
+
+function renderMode(){
+  document.querySelectorAll("[data-mode]").forEach(b => {
+    const on = b.dataset.mode === mode;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on);
+  });
+  const offline = mode === "bridge" && !bridgeFound;
+  $("modeNote").textContent = t(mode === "direct" ? "noteDirect" : offline ? "noteBridgeOff" : "noteBridge");
+  $("modeNote").className = "note" + (mode === "direct" || offline ? " warn" : "");
+}
+
+/* ---------- Connection settings ---------- */
+function markPort(){
+  document.querySelectorAll("[data-port]").forEach(b => b.classList.toggle("active", b.dataset.port === $("port").value));
+}
+const validIp = s => /^(\d{1,3}\.){3}\d{1,3}$/.test(s) && s.split(".").every(n => +n <= 255);
+const validPort = s => /^\d+$/.test(s) && +s >= 1 && +s <= 65535;
+
+$("ip").value = store.get("sh_ip") || "";
+$("port").value = store.get("sh_port") || "9021";
+$("ip").addEventListener("input", () => { store.set("sh_ip", $("ip").value.trim()); $("ip").classList.remove("invalid"); });
+$("port").addEventListener("input", () => { store.set("sh_port", $("port").value); $("port").classList.remove("invalid"); markPort(); });
+document.querySelectorAll("[data-port]").forEach(b => b.addEventListener("click", () => {
+  $("port").value = b.dataset.port; store.set("sh_port", b.dataset.port); $("port").classList.remove("invalid"); markPort();
+}));
+document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => {
+  mode = b.dataset.mode; store.set("sh_mode", mode); renderMode();
+}));
+$("langBtn").addEventListener("click", () => { lang = lang === "en" ? "ar" : "en"; store.set("sh_lang", lang); applyLang(); });
+
+$("bridgeDl").addEventListener("click", () => {
+  const url = URL.createObjectURL(new Blob([$("bridgeSource").textContent], { type:"text/x-python" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = "ps5_bridge.py";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+/* ---------- Sending ---------- */
+function setProgress(pct, text){
+  const bar = $("bar");
+  bar.classList.toggle("busy", pct === null);
+  bar.firstElementChild.style.width = (pct || 0) + "%";
+  if (pct === null) bar.removeAttribute("aria-valuenow"); else bar.setAttribute("aria-valuenow", pct);
+  $("progressText").textContent = text !== undefined ? text : (pct === null ? "" : pct + "%");
+}
+
+function setBusy(state){
+  busy = state;
+  document.querySelectorAll(".send").forEach(b => b.disabled = state);
+  $("cancelBtn").hidden = !state;
+  $("statusCard").classList.toggle("live", state);
+}
+
+function finish(key, params, type){
+  setBusy(false);
+  activeXhr = null;
+  setProgress(type === "ok" ? 100 : 0, type === "ok" ? "100%" : "");
+  setStatus(key, params, type);
+  $("statusCard").scrollIntoView({ block:"nearest", behavior:"smooth" });
+}
+
+function sendPayload(name, data){
+  if (busy) return;
+  const ip = $("ip").value.trim(), port = $("port").value.trim();
+  if (!validIp(ip)) { $("ip").classList.add("invalid"); $("ip").focus(); return setStatus("badIp", {}, "bad"); }
+  if (!validPort(port)) { $("port").classList.add("invalid"); $("port").focus(); return setStatus("badPort", {}, "bad"); }
+  if (mode === "direct" && !directOk) {
+    if (!confirm(t("confirmDirect"))) return;
+    directOk = true;
+  }
+
+  const target = ip + ":" + port;
+  const params = { name, target };
+  const bridged = mode === "bridge";
+  const xhr = new XMLHttpRequest();
+  activeXhr = xhr;
+  setBusy(true);
+  setStatus("sending", params, "warn");
+  setProgress(null);
+
+  try {
+    if (bridged) {
+      xhr.open("POST", "/send?ip=" + encodeURIComponent(ip) + "&port=" + encodeURIComponent(port));
+      xhr.setRequestHeader("X-Shadow-Bridge", "1");
+    } else {
+      xhr.open("POST", "http://" + target);
+    }
+  } catch (e) {
+    return finish(bridged ? "noBridge" : "connErr", params, "bad");
+  }
+  xhr.timeout = 30000 + Math.ceil(data.byteLength / 1048576) * 2000;
+
+  // The bridge streams one JSON line per chunk written to the console.
+  const readLines = () => xhr.responseText.split("\n").slice(0, -1).map(l => {
+    try { return JSON.parse(l); } catch (e) { return {}; }
+  });
+  if (bridged) {
+    xhr.onprogress = () => {
+      const last = readLines().filter(m => m.sent).pop();
+      if (last) setProgress(Math.round(last.sent / last.total * 100), fmtSize(last.sent) + " / " + fmtSize(last.total));
+    };
+  }
+
+  xhr.onload = () => {
+    if (!bridged) {
+      return xhr.status >= 200 && xhr.status < 300
+        ? finish("success", params, "ok")
+        : finish("httpErr", { code:xhr.status }, "bad");
+    }
+    if (xhr.status === 400 || xhr.status === 403) return finish("refused", params, "bad");
+    if (xhr.status !== 200) return finish("noBridge", params, "bad");
+    const end = readLines().pop() || {};
+    if (end.done) return finish("success", params, "ok");
+    if (end.error === "timeout") return finish("timeout", params, "bad");
+    if (end.error === "rejected") return finish("rejected", { detail:end.detail }, "bad");
+    finish(end.error === "connect" ? "connErr" : "sendErr", params, "bad");
+  };
+  xhr.onerror = () => finish(bridged ? "noBridge" : "directErr", params, "bad");
+  xhr.ontimeout = () => finish("timeout", params, "bad");
+  xhr.onabort = () => finish("cancelled", params, "warn");
+
+  // Untyped Blob + no upload listeners = "simple" request, so no CORS preflight is sent.
+  // A preflight would reach the loader before the payload does.
+  xhr.send(new Blob([data]));
+}
+
+$("cancelBtn").addEventListener("click", () => { if (activeXhr) activeXhr.abort(); });
+
+/* ---------- Files ---------- */
+function checkFile(file){
+  if (!/\.(bin|elf)$/i.test(file.name)) { setStatus("badType", {}, "bad"); return false; }
+  if (!file.size) { setStatus("emptyFile", {}, "bad"); return false; }
+  return true;
+}
+const readFile = file => new Promise((res, rej) => {
+  const r = new FileReader();
+  r.onload = () => res(r.result);
+  r.onerror = () => rej(r.error);
+  r.readAsArrayBuffer(file);
+});
+
+function pickQuick(file){
+  if (!file || !checkFile(file)) return;
+  quick = file;
+  $("pickedName").textContent = file.name;
+  $("pickedSize").textContent = fmtSize(file.size);
+  $("picked").hidden = false;
+  setStatus("ready");
+}
+$("quickSend").addEventListener("click", async () => {
+  if (!quick) return;
+  try { sendPayload(quick.name, await readFile(quick)); }
+  catch (e) { setStatus("sendErr", {}, "bad"); }
+});
+
+function bindDrop(zone, input, handler){
+  input.addEventListener("change", () => { handler([...input.files]); input.value = ""; });
+  ["dragenter","dragover"].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add("over"); }));
+  ["dragleave","drop"].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove("over"); }));
+  zone.addEventListener("drop", e => handler([...e.dataTransfer.files]));
+}
+// Stop a missed drop from navigating away from the app.
+["dragover","drop"].forEach(ev => window.addEventListener(ev, e => e.preventDefault()));
+
+/* ---------- IndexedDB vault ---------- */
+let dbPromise = null;
+function openDb(){
+  return dbPromise || (dbPromise = new Promise((res, rej) => {
+    const req = indexedDB.open("shadow_payload_hub", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("payloads", { keyPath:"name" });
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  }));
+}
+async function dbRun(type, action){
+  const db = await openDb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction("payloads", type);
+    const req = action(tx.objectStore("payloads"));
+    tx.oncomplete = () => res(req.result);
+    tx.onerror = tx.onabort = () => rej(tx.error);
+  });
+}
+async function loadVault(){
+  try {
+    vaultItems = (await dbRun("readonly", s => s.getAll())).sort((a,b) => a.name.localeCompare(b.name));
+    renderVault();
+  } catch (e) { setStatus("dbErr", {}, "bad"); }
+}
+
+function el(tag, cls, text){
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+function renderVault(){
+  const box = $("vault");
+  box.textContent = "";
+  if (!vaultItems.length) return box.appendChild(el("div", "empty", t("empty")));
+  vaultItems.forEach(item => {
+    const tile = el("article", "tile");
+    const info = el("div");
+    info.append(el("div", "name", item.name));
+    const meta = el("div", "meta");
+    meta.append(el("span", "badge", item.name.split(".").pop().toUpperCase()), " " + fmtSize(item.size));
+    info.append(meta);
+    const actions = el("div", "actions");
+    const send = el("button", "primary send", "▶ " + t("send"));
+    const del = el("button", "danger", t("del"));
+    send.type = del.type = "button";
+    send.disabled = busy;
+    send.addEventListener("click", () => sendPayload(item.name, item.data));
+    del.addEventListener("click", async () => {
+      if (!confirm(t("confirmDel", { name:item.name }))) return;
+      try {
+        await dbRun("readwrite", s => s.delete(item.name));
+        await loadVault();
+        setStatus("deleted", { name:item.name });
+      } catch (e) { setStatus("dbErr", {}, "bad"); }
+    });
+    actions.append(send, del);
+    tile.append(info, actions);
+    box.append(tile);
+  });
+}
+
+async function saveFiles(files){
+  for (const file of files) {
+    if (!checkFile(file)) continue;
+    if (vaultItems.some(i => i.name === file.name) && !confirm(t("confirmReplace", { name:file.name }))) continue;
+    try {
+      const data = await readFile(file);
+      await dbRun("readwrite", s => s.put({ name:file.name, size:file.size, data }));
+      await loadVault();
+      setStatus("saved", { name:file.name }, "ok");
+    } catch (e) { setStatus("dbErr", {}, "bad"); }
+  }
+}
+
+bindDrop($("quickDrop"), $("quickFile"), files => pickQuick(files[0]));
+bindDrop($("vaultDrop"), $("vaultFile"), saveFiles);
+
+/* ---------- GitHub link ---------- */
+function setGithub(){ $("ghLink").href = store.get("sh_github") || GITHUB_URL; }
+$("ghEdit").addEventListener("click", () => {
+  const value = prompt(t("ghPrompt"), $("ghLink").href);
+  if (value === null) return;
+  if (!value.trim().startsWith("https://github.com/")) return alert(t("ghBad"));
+  store.set("sh_github", value.trim()); setGithub();
+});
+
+/* ---------- Start ---------- */
+async function detectBridge(){
+  if (location.protocol !== "http:") return;
+  try {
+    const r = await fetch("/ping", { cache:"no-store" });
+    if ((await r.json()).bridge === "shadow") {
+      bridgeFound = true;
+      mode = "bridge";
+      renderMode();
+    }
+  } catch (e) {}
+}
+setGithub();
+markPort();
+applyLang();
+loadVault();
+detectBridge();
+</script>
+</body>
+</html>
